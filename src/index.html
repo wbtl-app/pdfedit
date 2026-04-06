@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Edit - wbtl.app</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23f5a623'/><stop offset='100%25' stop-color='%23e49512'/></linearGradient></defs><rect width='32' height='32' rx='6' fill='url(%23g)'/><g transform='translate(4,4)' stroke='white' fill='none'><path d='M7 3.5h6l4 4v13h-10v-17z' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><path d='M13 3.5v4h4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><path d='M14.5 14l-4 4-1.5.5.5-1.5 4-4z' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M13.5 15l1 1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></g></svg>">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3.5h6l4 4v13h-10v-17z" stroke-width="2"/>
+          <path d="M13 3.5v4h4" stroke-width="2"/>
+          <path d="M14.5 14l-4 4-1.5.5.5-1.5 4-4z" stroke-width="1.5" fill="none"/>
+          <path d="M13.5 15l1 1" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="tool-name">PDF Edit</div>
+    </div>
+    <div class="header-right">
+      <a href="https://wbtl.app" class="back-link">wbtl.app</a>
+      <div class="theme-toggle">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <div class="toggle-switch" id="theme-toggle" role="button" tabindex="0" aria-label="Toggle dark mode"></div>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="toolbar" id="toolbar">
+    <button class="toolbar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="toolbar-divider"></div>
+
+    <!-- File group -->
+    <div class="toolbar-group">
+      <button id="btn-open" title="Open PDF">
+        <svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Open</span>
+      </button>
+      <button id="btn-merge" title="Merge PDFs" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="1" stroke="currentColor" stroke-width="2" fill="none"/><rect x="14" y="3" width="7" height="10" rx="1" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 16v5M9 19l3 2 3-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Merge</span>
+      </button>
+      <button id="btn-download" title="Download PDF" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Download</span>
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+
+    <!-- Navigation group -->
+    <div class="toolbar-group nav-group">
+      <button id="btn-prev" title="Previous page" disabled>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="page-info">
+        <input type="number" id="page-input" value="1" min="1" disabled>
+        <span>/</span>
+        <span id="page-total">0</span>
+      </span>
+      <button id="btn-next" title="Next page" disabled>
+        <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="toolbar-divider"></div>
+      <button id="btn-zoom-out" title="Zoom out" disabled>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M21 21l-4.35-4.35M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <select id="zoom-select" disabled>
+        <option value="0.5">50%</option>
+        <option value="0.75">75%</option>
+        <option value="1" selected>100%</option>
+        <option value="1.25">125%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+        <option value="fit-width">Fit Width</option>
+        <option value="fit-page">Fit Page</option>
+      </select>
+      <button id="btn-zoom-in" title="Zoom in" disabled>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M21 21l-4.35-4.35M8 11h6M11 8v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="toolbar-divider"></div>
+      <button id="btn-view-mode" title="Toggle scroll/single page mode" disabled>
+        <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="8" rx="1" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="14" width="16" height="8" rx="1" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        <span class="btn-label">Scroll</span>
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+
+    <!-- Annotation group -->
+    <div class="toolbar-group">
+      <button id="btn-text" class="tool-btn" data-tool="text" title="Add text" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 4h12M12 4v16M8 20h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Text</span>
+      </button>
+      <button id="btn-draw" class="tool-btn" data-tool="draw" title="Freehand draw" disabled>
+        <svg viewBox="0 0 24 24"><path d="M17 3l4 4L7 21H3v-4L17 3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Draw</span>
+      </button>
+      <button id="btn-image" class="tool-btn" data-tool="image" title="Add image" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Image</span>
+      </button>
+      <button id="btn-highlight" class="tool-btn" data-tool="highlight" title="Highlight" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="6" rx="1" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6"/><path d="M6 8h12M6 18h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/></svg>
+        <span class="btn-label">Highlight</span>
+      </button>
+      <button id="btn-rect" class="tool-btn" data-tool="rect" title="Rectangle" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+      <button id="btn-line" class="tool-btn" data-tool="line" title="Line" disabled>
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-signature" class="tool-btn" data-tool="signature" title="Signature" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 17c3-2 5-8 7-8s2 6 4 6 3-4 5-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/></svg>
+        <span class="btn-label">Sign</span>
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+
+    <!-- Page operations group -->
+    <div class="toolbar-group">
+      <button id="btn-rotate-cw" title="Rotate clockwise" disabled>
+        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 8A9 9 0 1 0 18.36 18.36" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-rotate-ccw" title="Rotate counter-clockwise" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 2v6h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8A9 9 0 1 1 5.64 18.36" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-delete-page" title="Delete page" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-insert-blank" title="Insert blank page" disabled>
+        <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-split" title="Split / Extract pages" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M8 6l-4 6 4 6M16 6l4 6-4 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Split</span>
+      </button>
+      <button id="btn-reorder" class="tool-btn" data-tool="reorder" title="Reorder pages" disabled>
+        <svg viewBox="0 0 24 24"><path d="M7 8h10M7 12h10M7 16h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 8h0M4 12h0M4 16h0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <span class="btn-label">Reorder</span>
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+
+    <!-- Extras group -->
+    <div class="toolbar-group">
+      <button id="btn-watermark" title="Add watermark" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Watermark</span>
+      </button>
+      <button id="btn-flatten" title="Flatten form fields" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 8h10M7 12h7M7 16h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/></svg>
+        <span class="btn-label">Flatten</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Options bar (shown when a tool is selected) -->
+  <div class="options-bar" id="options-bar" style="display:none">
+    <!-- Text tool options -->
+    <div class="tool-options" id="opts-text" style="display:none">
+      <label>Size: <input type="number" id="opt-font-size" value="14" min="8" max="72" step="1"></label>
+      <label>Color: <input type="color" id="opt-font-color" value="#000000"></label>
+      <label>Font: <select id="opt-font-family">
+        <option value="Helvetica">Helvetica</option>
+        <option value="Courier">Courier</option>
+        <option value="TimesRoman">Times Roman</option>
+      </select></label>
+    </div>
+    <!-- Draw tool options -->
+    <div class="tool-options" id="opts-draw" style="display:none">
+      <label>Color: <input type="color" id="opt-draw-color" value="#000000"></label>
+      <label>Width: <input type="range" id="opt-draw-width" value="2" min="1" max="10"><span id="draw-width-val">2</span>px</label>
+    </div>
+    <!-- Highlight tool options -->
+    <div class="tool-options" id="opts-highlight" style="display:none">
+      <label>Color: <input type="color" id="opt-highlight-color" value="#ffff00"></label>
+      <label>Opacity: <input type="range" id="opt-highlight-opacity" value="0.35" min="0.1" max="0.9" step="0.05"><span id="highlight-opacity-val">35%</span></label>
+    </div>
+    <!-- Shape tool options -->
+    <div class="tool-options" id="opts-shape" style="display:none">
+      <label>Color: <input type="color" id="opt-shape-color" value="#ff0000"></label>
+      <label>Width: <input type="range" id="opt-shape-width" value="2" min="1" max="10"><span id="shape-width-val">2</span>px</label>
+    </div>
+  </div>
+
+  <!-- App body: sidebar + canvas -->
+  <div class="app-body" id="app-body">
+    <!-- Left sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>Pages</span>
+        <button id="sidebar-close" class="sidebar-close-btn" title="Close sidebar">&times;</button>
+      </div>
+      <div class="thumbnail-list" id="thumbnail-list"></div>
+      <div class="form-fields-panel" id="form-fields-panel" style="display:none">
+        <div class="sidebar-header"><span>Form Fields</span></div>
+        <div id="form-fields-list"></div>
+      </div>
+    </aside>
+
+    <!-- Main canvas area -->
+    <div class="canvas-area" id="canvas-area">
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-zone-content">
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10h14l10 10v34H20V10z"/><path d="M34 10v10h10"/>
+            <path d="M28 35v-8M24 31l4-4 4 4"/>
+          </svg>
+          <p>Drop a PDF here or click <strong>Open</strong> to get started</p>
+          <button id="btn-open-drop" class="primary-btn">Open PDF</button>
+        </div>
+      </div>
+      <div class="pages-container" id="pages-container" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="file-input" accept=".pdf,application/pdf" hidden>
+  <input type="file" id="merge-input" accept=".pdf,application/pdf" multiple hidden>
+  <input type="file" id="image-input" accept="image/png,image/jpeg" hidden>
+
+  <!-- Merge Modal -->
+  <div class="modal-overlay" id="modal-merge" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Merge PDFs</h2>
+        <button class="modal-close" data-modal="modal-merge">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="merge-drop-zone" id="merge-drop-zone">
+          <p>Drop PDF files here or click to add</p>
+          <button id="btn-merge-add" class="secondary-btn">Add Files</button>
+        </div>
+        <div class="merge-file-list" id="merge-file-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-modal="modal-merge">Cancel</button>
+        <button id="btn-merge-execute" class="primary-btn" disabled>Merge &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Modal -->
+  <div class="modal-overlay" id="modal-split" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Split / Extract Pages</h2>
+        <button class="modal-close" data-modal="modal-split">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-description">Enter page numbers or ranges (e.g., "1-3, 5, 8-12")</p>
+        <input type="text" id="split-range" class="modal-input" placeholder="1-3, 5, 8-12">
+        <div class="split-preview" id="split-preview"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-modal="modal-split">Cancel</button>
+        <button id="btn-split-execute" class="primary-btn">Extract &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Modal -->
+  <div class="modal-overlay" id="modal-signature" style="display:none">
+    <div class="modal modal-signature">
+      <div class="modal-header">
+        <h2>Signature</h2>
+        <button class="modal-close" data-modal="modal-signature">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sig-tabs">
+          <button class="sig-tab active" data-tab="draw">Draw</button>
+          <button class="sig-tab" data-tab="type">Type</button>
+        </div>
+        <div class="sig-panel" id="sig-draw-panel">
+          <canvas id="sig-canvas" width="400" height="150"></canvas>
+          <button id="sig-clear" class="secondary-btn small">Clear</button>
+        </div>
+        <div class="sig-panel" id="sig-type-panel" style="display:none">
+          <input type="text" id="sig-text-input" class="modal-input" placeholder="Your name">
+          <div class="sig-type-preview" id="sig-type-preview"></div>
+        </div>
+        <div class="sig-saved" id="sig-saved">
+          <span class="sig-saved-label">Saved:</span>
+          <div class="sig-saved-slots" id="sig-saved-slots"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-modal="modal-signature">Cancel</button>
+        <button id="btn-sig-use" class="primary-btn">Use Signature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Watermark Modal -->
+  <div class="modal-overlay" id="modal-watermark" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Watermark</h2>
+        <button class="modal-close" data-modal="modal-watermark">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Text
+          <input type="text" id="wm-text" class="modal-input" placeholder="CONFIDENTIAL" value="DRAFT">
+        </label>
+        <label class="modal-label">Font Size
+          <input type="range" id="wm-font-size" min="20" max="120" value="60">
+          <span id="wm-font-size-val">60</span>pt
+        </label>
+        <label class="modal-label">Color
+          <input type="color" id="wm-color" value="#888888">
+        </label>
+        <label class="modal-label">Opacity
+          <input type="range" id="wm-opacity" min="0.1" max="0.9" step="0.05" value="0.3">
+          <span id="wm-opacity-val">30%</span>
+        </label>
+        <label class="modal-label">Style
+          <select id="wm-style">
+            <option value="diagonal">Diagonal across page</option>
+            <option value="stamp">Stamp at position</option>
+          </select>
+        </label>
+        <div id="wm-position-group" style="display:none">
+          <label class="modal-label">Position
+            <select id="wm-position">
+              <option value="top-left">Top Left</option>
+              <option value="top-center">Top Center</option>
+              <option value="top-right">Top Right</option>
+              <option value="center" selected>Center</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-center">Bottom Center</option>
+              <option value="bottom-right">Bottom Right</option>
+            </select>
+          </label>
+        </div>
+        <label class="modal-label">Pages
+          <select id="wm-pages">
+            <option value="all">All pages</option>
+            <option value="range">Specific range</option>
+          </select>
+        </label>
+        <div id="wm-range-group" style="display:none">
+          <input type="text" id="wm-range" class="modal-input" placeholder="1-3, 5">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-modal="modal-watermark">Cancel</button>
+        <button id="btn-wm-apply" class="primary-btn">Apply Watermark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download dialog -->
+  <div class="modal-overlay" id="modal-download" style="display:none">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h2>Download PDF</h2>
+        <button class="modal-close" data-modal="modal-download">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label">Filename
+          <input type="text" id="download-filename" class="modal-input" value="document_edited.pdf">
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-modal="modal-download">Cancel</button>
+        <button id="btn-download-execute" class="primary-btn">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
